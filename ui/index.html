@@ -2,16 +2,87 @@
 <html lang="en">
 	<head>
 		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
 		<title>Flashcards UI</title>
 		<style>
-			html, body, #app { width: 100%; height: 100%; margin: 0; padding: 0; }
-			body { overflow: hidden; background: #0e0e10; }
+			html, body, #app { 
+				width: 100%; 
+				height: 100%; 
+				margin: 0; 
+				padding: 0; 
+				overflow: hidden;
+				position: fixed;
+				top: 0;
+				left: 0;
+			}
+			body { 
+				overflow: hidden; 
+				background: #0e0e10; 
+				position: fixed;
+				width: 100vw;
+				height: 100vh;
+			}
 			canvas { display: block; }
 		</style>
 	</head>
 	<body>
 		<div id="app"></div>
 		<script type="module" src="/src/main.ts"></script>
+		
+		<!-- Fullscreen and immersive mode script -->
+		<script>
+			// Enable fullscreen and immersive mode
+			document.addEventListener('deviceready', function() {
+				console.log('Device ready - enabling fullscreen mode');
+				
+				// Hide system UI for immersive experience
+				if (window.navigator && window.navigator.standalone !== undefined) {
+					// iOS Safari
+					document.body.style.position = 'fixed';
+					document.body.style.top = '0';
+					document.body.style.left = '0';
+					document.body.style.width = '100%';
+					document.body.style.height = '100%';
+				}
+				
+				// Android immersive mode
+				if (window.cordova && window.cordova.plugins && window.cordova.plugins.insomnia) {
+					window.cordova.plugins.insomnia.keepAwake();
+				}
+				
+				// Request fullscreen if supported
+				if (document.documentElement.requestFullscreen) {
+					document.documentElement.requestFullscreen().catch(err => {
+						console.log('Fullscreen request failed:', err);
+					});
+				} else if (document.documentElement.webkitRequestFullscreen) {
+					document.documentElement.webkitRequestFullscreen();
+				} else if (document.documentElement.mozRequestFullScreen) {
+					document.documentElement.mozRequestFullScreen();
+				}
+			}, false);
+			
+			// Prevent context menu and selection
+			document.addEventListener('contextmenu', function(e) {
+				e.preventDefault();
+			});
+			
+			document.addEventListener('selectstart', function(e) {
+				e.preventDefault();
+			});
+			
+			// Prevent zoom gestures
+			document.addEventListener('gesturestart', function(e) {
+				e.preventDefault();
+			});
+			
+			document.addEventListener('gesturechange', function(e) {
+				e.preventDefault();
+			});
+			
+			document.addEventListener('gestureend', function(e) {
+				e.preventDefault();
+			});
+		</script>
 	</body>
 </html>

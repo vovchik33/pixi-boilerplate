@@ -48,7 +48,7 @@ export class IntroScreen {
 	private async loadButtonImage(): Promise<void> {
 		try {
 			console.log('Loading button image...')
-			const texture = await Assets.load('./src/fifteen-puzzle/assets/button-2.png')
+			const texture = await Assets.load('./assets/button-2.png')
 			this.startBtn = new Sprite(texture)
 			
 			// Add button to overlay

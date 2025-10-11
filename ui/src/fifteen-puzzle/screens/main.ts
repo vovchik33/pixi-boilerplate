@@ -9,13 +9,10 @@ const EMPTY = 0
 class Tile extends Container {
 	public value: number
 	private tileSprite: Sprite | null = null
-	public textLabel: Text
 
 	constructor(value: number) {
 		super()
 		this.value = value
-		this.textLabel = new Text({ text: String(value), style: { fill: 0x263238, fontSize: 32, align: 'center' } })
-		this.addChild(this.textLabel)
 		this.eventMode = 'static'
 		this.cursor = 'pointer'
 	}
@@ -27,35 +24,40 @@ class Tile extends Container {
 				this.removeChild(this.tileSprite)
 			}
 			
-			// Load the tile background image
-			const texture = await Assets.load('./src/fifteen-puzzle/assets/tile-empty.png')
+			// Load the specific tile image for this value
+			const tileImagePath = `./assets/tile-${this.value}.png`
+			const texture = await Assets.load(tileImagePath)
 			this.tileSprite = new Sprite(texture)
 			
 			// Scale the sprite to fit the tile size
 			const scale = size / texture.width
 			this.tileSprite.scale.set(scale)
 			
-			// Add sprite as the first child (behind text)
-			this.addChildAt(this.tileSprite, 0)
+			// Add sprite as the only child
+			this.addChild(this.tileSprite)
 			
-			// Update text properties
-			this.textLabel.style.fontSize = Math.max(20, Math.floor(size * 0.35))
-			this.textLabel.anchor.set(0.5)
-			this.textLabel.position.set(size / 2, size / 2)
-			
-			console.log(`Tile ${this.value} redrawn with size ${size}, scale ${scale.toFixed(2)}`)
+			console.log(`Tile ${this.value} redrawn with size ${size}, scale ${scale.toFixed(2)} using ${tileImagePath}`)
 		} catch (error) {
-			console.error('Failed to load tile background:', error)
+			console.error(`Failed to load tile image for value ${this.value}:`, error)
 			
-			// Fallback to colored rectangle
+			// Fallback to colored rectangle with number
 			const graphics = new Graphics()
 			graphics.roundRect(0, 0, size, size, 12).fill({ color: 0xffc107 })
-			this.addChildAt(graphics, 0)
+			this.tileSprite = graphics as any
+			this.addChild(this.tileSprite)
 			
-			// Update text properties
-			this.textLabel.style.fontSize = Math.max(20, Math.floor(size * 0.35))
-			this.textLabel.anchor.set(0.5)
-			this.textLabel.position.set(size / 2, size / 2)
+			// Add text label as fallback
+			const textLabel = new Text({ 
+				text: String(this.value), 
+				style: { 
+					fill: 0x263238, 
+					fontSize: Math.max(20, Math.floor(size * 0.35)), 
+					align: 'center' 
+				} 
+			})
+			textLabel.anchor.set(0.5)
+			textLabel.position.set(size / 2, size / 2)
+			this.addChild(textLabel)
 		}
 	}
 
@@ -331,7 +333,7 @@ export class GameManager {
 			const backgroundFile = isLandscape ? 'game-field-background-horizontal.png' : 'game-field-background-vertical.png'
 			console.log(`Game field orientation: ${isLandscape ? 'landscape' : 'portrait'}, using ${backgroundFile}`)
 			
-			const texture = await Assets.load(`./src/fifteen-puzzle/assets/${backgroundFile}`)
+			const texture = await Assets.load(`./assets/${backgroundFile}`)
 			this.gameFieldBackground = new Sprite(texture)
 			
 			// Add game field background behind tiles but above global background
