@@ -27,8 +27,8 @@ class GlobalBackgroundManager {
 		const sizeChanged = currentWidth !== this.lastWidth || currentHeight !== this.lastHeight
 		const orientationChanged = currentOrientation !== this.lastOrientation
 		
-		if (sizeChanged || orientationChanged) {
-			console.log('Global background: viewport changed, updating...')
+		if (orientationChanged) {
+			console.log('Global background: orientation changed, reloading background...')
 			this.lastWidth = currentWidth
 			this.lastHeight = currentHeight
 			this.lastOrientation = currentOrientation
@@ -41,6 +41,13 @@ class GlobalBackgroundManager {
 			
 			// Load new background
 			await this.loadBackground()
+		} else if (sizeChanged) {
+			console.log('Global background: size changed, rescaling background...')
+			this.lastWidth = currentWidth
+			this.lastHeight = currentHeight
+			
+			// Just rescale the existing background
+			this.scaleBackground()
 		}
 	}
 
