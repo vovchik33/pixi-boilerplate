@@ -22,6 +22,11 @@ class Tile extends Container {
 
 	async draw(size: number): Promise<void> {
 		try {
+			// Remove old sprite if it exists
+			if (this.tileSprite && this.tileSprite.parent) {
+				this.removeChild(this.tileSprite)
+			}
+			
 			// Load the tile background image
 			const texture = await Assets.load('./src/fifteen-puzzle/assets/tile-empty.png')
 			this.tileSprite = new Sprite(texture)
@@ -38,7 +43,7 @@ class Tile extends Container {
 			this.textLabel.anchor.set(0.5)
 			this.textLabel.position.set(size / 2, size / 2)
 			
-			console.log('Tile background loaded for value:', this.value)
+			console.log(`Tile ${this.value} redrawn with size ${size}, scale ${scale.toFixed(2)}`)
 		} catch (error) {
 			console.error('Failed to load tile background:', error)
 			
@@ -115,6 +120,7 @@ export class GameManager {
 	private lastHeight: number = 0
 	private orientationChangeTimeout: number | null = null
 	private needsTileCleanup: boolean = false
+	private isTablet: boolean = false
 
 	constructor(app: Application) {
 		this.app = app
@@ -122,10 +128,17 @@ export class GameManager {
 		this.tiles = new Array(GRID_SIZE * GRID_SIZE).fill(null)
 		this.bestTime = GameStorage.getBestTime()
 
+		// Detect if running on tablet
+		this.isTablet = this.detectTablet()
+		console.log('GameManager: Device type:', this.isTablet ? 'Tablet' : 'Mobile/Desktop')
+
 		// Create game layer
 		this.gameLayer = new Container()
 		this.gameLayer.visible = false
 		app.stage.addChild(this.gameLayer)
+
+		// Add window resize event listener
+		this.setupResizeListener()
 
 
 		// Create solved banner
@@ -135,6 +148,63 @@ export class GameManager {
 		
 		// Load game field background
 		this.loadGameFieldBackground()
+	}
+
+	private detectTablet(): boolean {
+		// Method 1: Check screen size (tablets typically have larger screens)
+		const screenWidth = window.screen.width
+		const screenHeight = window.screen.height
+		const minDimension = Math.min(screenWidth, screenHeight)
+		const maxDimension = Math.max(screenWidth, screenHeight)
+		
+		// Tablets typically have screens >= 768px in the smaller dimension
+		const isLargeScreen = minDimension >= 768
+		
+		// Method 2: Check user agent for tablet indicators
+		const userAgent = navigator.userAgent.toLowerCase()
+		const isTabletUA = userAgent.includes('tablet') || 
+			userAgent.includes('ipad') || 
+			userAgent.includes('android') && !userAgent.includes('mobile')
+		
+		// Method 3: Check touch capability and screen size
+		const hasTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0
+		const isTouchDevice = hasTouch && isLargeScreen
+		
+		// Method 4: Check device pixel ratio (tablets often have higher DPR)
+		const devicePixelRatio = window.devicePixelRatio || 1
+		const isHighDPR = devicePixelRatio >= 1.5
+		
+		// Combine indicators
+		const isTablet = isLargeScreen && (isTabletUA || isTouchDevice || isHighDPR)
+		
+		console.log('GameManager tablet detection:', {
+			screenSize: `${screenWidth}x${screenHeight}`,
+			isLargeScreen,
+			isTabletUA,
+			isTouchDevice,
+			isHighDPR,
+			devicePixelRatio,
+			result: isTablet
+		})
+		
+		return isTablet
+	}
+
+	private setupResizeListener(): void {
+		// Add window resize event listener to trigger layout recalculation
+		window.addEventListener('resize', () => {
+			console.log('GameManager: Window resize detected, scheduling layout...')
+			this.scheduleLayout()
+		})
+		
+		// Also listen for orientation change events
+		window.addEventListener('orientationchange', () => {
+			console.log('GameManager: Orientation change detected, scheduling layout...')
+			// Add a small delay to let the viewport stabilize
+			setTimeout(() => {
+				this.scheduleLayout()
+			}, 100)
+		})
 	}
 
 	public async startGame(): Promise<void> {
@@ -283,10 +353,34 @@ export class GameManager {
 		
 		console.log(`Scaling game field background: screen ${screenWidth}x${screenHeight}, image ${imageWidth}x${imageHeight}`)
 		
-		// Calculate scale to fit the screen while maintaining aspect ratio
-		const scaleX = screenWidth / imageWidth
-		const scaleY = screenHeight / imageHeight
-		const scale = Math.min(scaleX, scaleY) // Fit within screen
+		// Calculate target size based on tablet detection and orientation
+		let targetWidth: number
+		let targetHeight: number
+		
+		if (this.isTablet) {
+			const isPortrait = screenHeight > screenWidth
+			if (isPortrait) {
+				// Tablet portrait: 60% of screen width
+				targetWidth = screenWidth * 0.6
+				targetHeight = targetWidth * (imageHeight / imageWidth) // Maintain aspect ratio
+			} else {
+				// Tablet landscape: 60% of screen width
+				targetWidth = screenWidth * 0.6
+				targetHeight = targetWidth * (imageHeight / imageWidth) // Maintain aspect ratio
+			}
+		} else {
+			// Mobile: scale to fit screen while maintaining aspect ratio
+			const scaleX = screenWidth / imageWidth
+			const scaleY = screenHeight / imageHeight
+			const scale = Math.min(scaleX, scaleY) // Fit within screen
+			targetWidth = imageWidth * scale
+			targetHeight = imageHeight * scale
+		}
+		
+		// Calculate scale based on target size
+		const scaleX = targetWidth / imageWidth
+		const scaleY = targetHeight / imageHeight
+		const scale = Math.min(scaleX, scaleY) // Maintain aspect ratio
 		
 		this.gameFieldBackground.scale.set(scale)
 		
@@ -294,7 +388,7 @@ export class GameManager {
 		this.gameFieldBackground.anchor.set(0.5)
 		this.gameFieldBackground.position.set(screenWidth / 2, screenHeight / 2)
 		
-		console.log(`Game field background scaled to ${scale.toFixed(2)} and positioned at center`)
+		console.log(`Game field background scaled to ${scale.toFixed(2)} (target: ${targetWidth.toFixed(0)}x${targetHeight.toFixed(0)}) and positioned at center`)
 	}
 
 	private computeTileSize(): { tileSize: number; offsetX: number; offsetY: number; gapSize: number } {
@@ -309,17 +403,31 @@ export class GameManager {
 			const scaledWidth = this.gameFieldBackground.texture.width * this.gameFieldBackground.scale.x
 			const scaledHeight = this.gameFieldBackground.texture.height * this.gameFieldBackground.scale.y
 			
-			// Estimate the inner frame area (assuming the frame takes up about 20% of the image)
-			const frameRatio = 0.8 // 80% of the image is the inner playable area
+			// The game field background is already scaled to the appropriate size
+			// Now calculate the inner playable area within the frame
+			// Assume the frame border takes up about 20% of the image, so 80% is playable
+			const frameRatio = 0.8 // 80% of the scaled background is the inner playable area
+			
 			frameInnerWidth = scaledWidth * frameRatio
 			frameInnerHeight = scaledHeight * frameRatio
 			
-			// Center the frame area
+			// Center the frame area within the scaled background
 			frameOffsetX = (this.app.renderer.width - frameInnerWidth) / 2
 			frameOffsetY = (this.app.renderer.height - frameInnerHeight) / 2
+			
+			console.log(`GameManager: Using scaled background ${scaledWidth.toFixed(0)}x${scaledHeight.toFixed(0)}, inner area ${frameInnerWidth.toFixed(0)}x${frameInnerHeight.toFixed(0)}`)
 		} else {
-			// Fallback to screen-based calculation
-			const padding = Math.floor(Math.min(this.app.renderer.width, this.app.renderer.height) * 0.05)
+			// Fallback to screen-based calculation with tablet adjustments
+			let padding: number
+			if (this.isTablet) {
+				const isPortrait = this.app.renderer.height > this.app.renderer.width
+				// Tablet: use larger padding for smaller game area
+				padding = Math.floor(Math.min(this.app.renderer.width, this.app.renderer.height) * (isPortrait ? 0.2 : 0.3))
+			} else {
+				// Mobile: use default padding
+				padding = Math.floor(Math.min(this.app.renderer.width, this.app.renderer.height) * 0.05)
+			}
+			
 			frameInnerWidth = this.app.renderer.width - padding * 2
 			frameInnerHeight = this.app.renderer.height - padding * 2
 			frameOffsetX = padding
@@ -444,15 +552,9 @@ export class GameManager {
 				
 				// Bind to current position i
 				tile.on('pointertap', () => this.tryMove(i))
-				
-				// Set initial position for new tiles (no animation)
-				const { r, c } = indexToRC(i)
-				const x = offsetX + c * (tileSize + gapSize)
-				const y = offsetY + r * (tileSize + gapSize)
-				tile.position.set(x, y)
 			}
 			
-			// Update tile position and appearance
+			// Always redraw tiles with new size (for resize events)
 			const { r, c } = indexToRC(i)
 			await this.tiles[i]!.draw(tileSize)
 			
@@ -460,7 +562,7 @@ export class GameManager {
 			const x = offsetX + c * (tileSize + gapSize)
 			const y = offsetY + r * (tileSize + gapSize)
 			
-			console.log(`Tile ${this.tiles[i]!.value} at grid (${r}, ${c}) -> screen (${x}, ${y})`)
+			console.log(`Tile ${this.tiles[i]!.value} at grid (${r}, ${c}) -> screen (${x}, ${y}) size: ${tileSize}`)
 			
 			// Position tile directly without animation
 			this.tiles[i]!.position.set(x, y)

@@ -13,10 +13,15 @@ export class IntroScreen {
 	private lastHeight: number = 0
 	private orientationChangeTimeout: number | null = null
 	private needsLayout: boolean = false
+	private isTablet: boolean = false
 
 	constructor(app: Application) {
 		this.overlay = new Container()
 		app.stage.addChild(this.overlay)
+
+		// Detect if running on tablet
+		this.isTablet = this.detectTablet()
+		console.log('Device type:', this.isTablet ? 'Tablet' : 'Mobile/Desktop')
 
 		this.title = new Text({ text: '15 Puzzle', style: { fill: 0xffffff, fontSize: 56 } })
 		this.subtitle = new Text({ text: 'Arrange tiles 1..15', style: { fill: 0xbdbdbd, fontSize: 24 } })
@@ -32,6 +37,9 @@ export class IntroScreen {
 
 		this.overlay.addChild(this.title, this.subtitle)
 		this.overlay.eventMode = 'static'
+
+		// Add window resize event listener
+		this.setupResizeListener()
 
 		// Load button image
 		this.loadButtonImage()
@@ -81,6 +89,63 @@ export class IntroScreen {
 		}
 	}
 
+	private detectTablet(): boolean {
+		// Method 1: Check screen size (tablets typically have larger screens)
+		const screenWidth = window.screen.width
+		const screenHeight = window.screen.height
+		const minDimension = Math.min(screenWidth, screenHeight)
+		const maxDimension = Math.max(screenWidth, screenHeight)
+		
+		// Tablets typically have screens >= 768px in the smaller dimension
+		const isLargeScreen = minDimension >= 768
+		
+		// Method 2: Check user agent for tablet indicators
+		const userAgent = navigator.userAgent.toLowerCase()
+		const isTabletUA = userAgent.includes('tablet') || 
+			userAgent.includes('ipad') || 
+			userAgent.includes('android') && !userAgent.includes('mobile')
+		
+		// Method 3: Check touch capability and screen size
+		const hasTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0
+		const isTouchDevice = hasTouch && isLargeScreen
+		
+		// Method 4: Check device pixel ratio (tablets often have higher DPR)
+		const devicePixelRatio = window.devicePixelRatio || 1
+		const isHighDPR = devicePixelRatio >= 1.5
+		
+		// Combine indicators
+		const isTablet = isLargeScreen && (isTabletUA || isTouchDevice || isHighDPR)
+		
+		console.log('Tablet detection:', {
+			screenSize: `${screenWidth}x${screenHeight}`,
+			isLargeScreen,
+			isTabletUA,
+			isTouchDevice,
+			isHighDPR,
+			devicePixelRatio,
+			result: isTablet
+		})
+		
+		return isTablet
+	}
+
+	private setupResizeListener(): void {
+		// Add window resize event listener to trigger layout recalculation
+		window.addEventListener('resize', () => {
+			console.log('IntroScreen: Window resize detected, scheduling layout...')
+			this.needsLayout = true
+		})
+		
+		// Also listen for orientation change events
+		window.addEventListener('orientationchange', () => {
+			console.log('IntroScreen: Orientation change detected, scheduling layout...')
+			// Add a small delay to let the viewport stabilize
+			setTimeout(() => {
+				this.needsLayout = true
+			}, 100)
+		})
+	}
+
 	public onStart(callback: () => void): void {
 		this.onStartCallback = callback
 	}
@@ -88,6 +153,11 @@ export class IntroScreen {
 	public show(): void {
 		this.showTime = Date.now()
 		this.overlay.visible = true
+		// Force layout when screen is shown, but with a delay to ensure viewport is initialized
+		setTimeout(() => {
+			this.needsLayout = true
+			console.log('Intro screen: shown, needsLayout set to true after delay')
+		}, 100) // 100ms delay to let viewport initialize
 	}
 
 	public hide(): void {
@@ -103,6 +173,8 @@ export class IntroScreen {
 		const currentWidth = app.renderer.width
 		const currentHeight = app.renderer.height
 		const currentOrientation = currentWidth > currentHeight
+		
+		console.log('Intro screen: layout called with viewport', currentWidth, 'x', currentHeight)
 		
 		const sizeChanged = currentWidth !== this.lastWidth || currentHeight !== this.lastHeight
 		const orientationChanged = currentOrientation !== this.lastOrientation
@@ -136,13 +208,26 @@ export class IntroScreen {
 
 		// Perform layout if needed
 		if (this.needsLayout) {
+			console.log('Intro screen: performing layout because needsLayout is true')
 			this.performLayout(app)
 			this.needsLayout = false
+		}
+		
+		// If screen is visible but layout hasn't run yet, force it
+		if (this.overlay.visible && !this.needsLayout && (currentWidth > 0 && currentHeight > 0)) {
+			console.log('Intro screen: screen visible with valid viewport, forcing layout')
+			this.performLayout(app)
 		}
 	}
 
 	private performLayout(app: Application): void {
 		console.log('Intro screen: performing layout with dimensions', app.renderer.width, 'x', app.renderer.height)
+		
+		// Check if viewport has zero size
+		if (app.renderer.width === 0 || app.renderer.height === 0) {
+			console.log('Intro screen: viewport has zero size, skipping layout')
+			return
+		}
 		
 		const overlayBg = new Graphics()
 		overlayBg.clear().rect(0, 0, app.renderer.width, app.renderer.height).fill({ color: 0x000000, alpha: 0.6 })
@@ -161,22 +246,36 @@ export class IntroScreen {
 		
 		// Position button
 		if (this.startBtn) {
-			// Calculate button size based on screen dimensions and orientation
+			console.log('Intro screen: positioning button, current position:', this.startBtn.position.x, this.startBtn.position.y)
+			
+			// Calculate button size based on device type, screen dimensions and orientation
 			const isPortrait = app.renderer.height > app.renderer.width
 			const screenWidth = app.renderer.width
 			const screenHeight = app.renderer.height
 			
-			// Use different sizing for portrait vs landscape
+			// Use different sizing for tablet vs mobile and portrait vs landscape
 			let targetWidth: number
-			if (isPortrait) {
-				// In portrait, use a larger button (30% of screen width, max 300px)
-				targetWidth = Math.min(screenWidth * 0.3, 300)
+			if (this.isTablet) {
+				// Tablet sizing - larger buttons
+				if (isPortrait) {
+					// Tablet portrait: 25% of screen width, max 400px
+					targetWidth = Math.min(screenWidth * 0.25, 400)
+				} else {
+					// Tablet landscape: 20% of screen width, max 350px
+					targetWidth = Math.min(screenWidth * 0.2, 350)
+				}
 			} else {
-				// In landscape, use a smaller button (20% of screen width, max 250px)
-				targetWidth = Math.min(screenWidth * 0.2, 250)
+				// Mobile/Desktop sizing
+				if (isPortrait) {
+					// Mobile portrait: 30% of screen width, max 300px
+					targetWidth = Math.min(screenWidth * 0.3, 300)
+				} else {
+					// Mobile landscape: 20% of screen width, max 250px
+					targetWidth = Math.min(screenWidth * 0.2, 250)
+				}
 			}
 			
-			console.log(`Intro screen: ${isPortrait ? 'portrait' : 'landscape'} mode, button width: ${targetWidth}px`)
+			console.log(`Intro screen: ${this.isTablet ? 'tablet' : 'mobile'} ${isPortrait ? 'portrait' : 'landscape'} mode, button width: ${targetWidth}px`)
 			
 			// Scale button to target width while maintaining aspect ratio
 			const scale = targetWidth / this.startBtn.texture.width
@@ -184,7 +283,10 @@ export class IntroScreen {
 			
 			// Center button
 			this.startBtn.anchor.set(0.5)
-			this.startBtn.position.set(app.renderer.width / 2, this.subtitle.y + 48 + (this.startBtn.texture.height * scale) / 2)
+			const buttonY = this.subtitle.y + 48 + (this.startBtn.texture.height * scale) / 2
+			this.startBtn.position.set(app.renderer.width / 2, buttonY)
+			
+			console.log(`Intro screen: button positioned at (${app.renderer.width / 2}, ${buttonY}) with scale ${scale.toFixed(2)}`)
 			
 			// Position label on button and scale text size
 			this.startLabel.anchor.set(0.5)
@@ -196,6 +298,8 @@ export class IntroScreen {
 			this.startLabel.style.fontSize = scaledFontSize
 			
 			console.log(`Intro screen: label font size scaled to ${scaledFontSize}px (scale: ${scale.toFixed(2)})`)
+		} else {
+			console.log('Intro screen: no button to position')
 		}
 	}
 }
