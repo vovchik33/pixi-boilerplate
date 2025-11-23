@@ -1,8 +1,29 @@
-import { Application, Sprite, Assets, Graphics } from 'pixi.js'
+import { Application, Sprite, Assets, Graphics, Texture } from 'pixi.js'
 import { IntroScreen } from './screens/intro'
 import { ResultsScreen } from './screens/results'
 import { GameStorage } from './storage/game-storage'
 import { GameManager } from './screens/main'
+
+// Centralized asset loading function
+async function loadAsset(assetPath: string): Promise<Texture> {
+	try {
+		// Try the standard assets path first
+		return await Assets.load(`./assets/${assetPath}`)
+	} catch (e1) {
+		try {
+			// Fallback to full path
+			return await Assets.load(`./src/fifteen-puzzle/assets/${assetPath}`)
+		} catch (e2) {
+			try {
+				// Fallback to absolute path
+				return await Assets.load(`/assets/${assetPath}`)
+			} catch (e3) {
+				console.error(`Failed to load asset: ${assetPath}`, e3)
+				throw e3
+			}
+		}
+	}
+}
 
 class GlobalBackgroundManager {
 	private app: Application
@@ -60,17 +81,8 @@ class GlobalBackgroundManager {
 			const backgroundFile = isLandscape ? 'background-horizontal.png' : 'background-vertical.png'
 			console.log(`Global background orientation: ${isLandscape ? 'landscape' : 'portrait'}, using ${backgroundFile}`)
 			
-			// Try to load the appropriate background image
-			let texture
-			try {
-				texture = await Assets.load(`./src/fifteen-puzzle/assets/${backgroundFile}`)
-			} catch (e1) {
-				try {
-					texture = await Assets.load(`/assets/${backgroundFile}`)
-				} catch (e2) {
-					texture = await Assets.load(`./assets/${backgroundFile}`)
-				}
-			}
+			// Load the appropriate background image using centralized function
+			const texture = await loadAsset(backgroundFile)
 			this.background = new Sprite(texture)
 			
 			console.log('Global background image loaded:', texture.width, 'x', texture.height)
@@ -175,6 +187,9 @@ export async function bootstrap(): Promise<void> {
 		introScreen.layout(app)
 		resultsScreen.layout(app)
 		gameManager.layoutBanner()
+		
+		// Update top panel timer
+		gameManager.updateTopPanelTimer()
 		
 		// Check if game is solved and show results
 		if (gameManager.isVisible() && gameManager.isSolved()) {

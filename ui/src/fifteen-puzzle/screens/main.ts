@@ -1,6 +1,27 @@
 import { Application, Container, Graphics, Text, Sprite, Assets, Ticker } from 'pixi.js'
 import { GameStorage, GameResult } from '../storage/game-storage'
 
+// Centralized asset loading function
+async function loadAsset(assetPath: string): Promise<any> {
+	try {
+		// Try the standard assets path first
+		return await Assets.load(`./assets/${assetPath}`)
+	} catch (e1) {
+		try {
+			// Fallback to full path
+			return await Assets.load(`./src/fifteen-puzzle/assets/${assetPath}`)
+		} catch (e2) {
+			try {
+				// Fallback to absolute path
+				return await Assets.load(`/assets/${assetPath}`)
+			} catch (e3) {
+				console.error(`Failed to load asset: ${assetPath}`, e3)
+				throw e3
+			}
+		}
+	}
+}
+
 type Board = number[]
 
 const GRID_SIZE = 4
@@ -9,6 +30,7 @@ const EMPTY = 0
 class Tile extends Container {
 	public value: number
 	private tileSprite: Sprite | null = null
+	private lastSize: number = 0
 
 	constructor(value: number) {
 		super()
@@ -18,15 +40,21 @@ class Tile extends Container {
 	}
 
 	async draw(size: number): Promise<void> {
+		// Only redraw if size has changed
+		if (Math.abs(size - this.lastSize) < 1) {
+			console.log(`Tile ${this.value} size unchanged (${size}), skipping redraw`)
+			return
+		}
+		
+		console.log(`Tile ${this.value} size changed from ${this.lastSize} to ${size}, redrawing...`)
+		this.lastSize = size
+		
 		try {
-			// Remove old sprite if it exists
-			if (this.tileSprite && this.tileSprite.parent) {
-				this.removeChild(this.tileSprite)
-			}
+			// Clear all children to ensure clean redraw
+			this.removeChildren()
 			
 			// Load the specific tile image for this value
-			const tileImagePath = `./assets/tile-${this.value}.png`
-			const texture = await Assets.load(tileImagePath)
+			const texture = await loadAsset(`tile-${this.value}.png`)
 			this.tileSprite = new Sprite(texture)
 			
 			// Scale the sprite to fit the tile size
@@ -36,9 +64,12 @@ class Tile extends Container {
 			// Add sprite as the only child
 			this.addChild(this.tileSprite)
 			
-			console.log(`Tile ${this.value} redrawn with size ${size}, scale ${scale.toFixed(2)} using ${tileImagePath}`)
+			console.log(`Tile ${this.value} redrawn with size ${size}, scale ${scale.toFixed(2)} using tile-${this.value}.png`)
 		} catch (error) {
 			console.error(`Failed to load tile image for value ${this.value}:`, error)
+			
+			// Clear all children first
+			this.removeChildren()
 			
 			// Fallback to colored rectangle with number
 			const graphics = new Graphics()
@@ -112,6 +143,10 @@ export class GameManager {
 	private tiles: (Tile | null)[]
 	private banner: Text
 	private gameFieldBackground: Sprite | null = null
+	private topPanel: Sprite | null = null
+	private gamesCountText: Text
+	private timerText: Text
+	private movesText: Text
 	private gameStartTime: number = 0
 	private moveCount: number = 0
 	private bestTime: number | null = null
@@ -147,9 +182,15 @@ export class GameManager {
 		this.banner = new Text({ text: 'Solved!', style: { fill: 0x8bc34a, fontSize: 48 } })
 		this.banner.visible = false
 		this.gameLayer.addChild(this.banner)
+
+		// Create top panel text elements
+		this.gamesCountText = new Text({ text: 'Games: 0', style: { fill: 0xffffff, fontSize: 24, align: 'center' } })
+		this.timerText = new Text({ text: '00:00', style: { fill: 0xffffff, fontSize: 24, align: 'center' } })
+		this.movesText = new Text({ text: 'Moves: 0', style: { fill: 0xffffff, fontSize: 24, align: 'center' } })
 		
-		// Load game field background
+		// Load game field background and top panel
 		this.loadGameFieldBackground()
+		this.loadTopPanel()
 	}
 
 	private detectTablet(): boolean {
@@ -196,7 +237,10 @@ export class GameManager {
 		// Add window resize event listener to trigger layout recalculation
 		window.addEventListener('resize', () => {
 			console.log('GameManager: Window resize detected, scheduling layout...')
-			this.scheduleLayout()
+			// Add a small delay to let the viewport stabilize after resize
+			setTimeout(() => {
+				this.scheduleLayout()
+			}, 100)
 		})
 		
 		// Also listen for orientation change events
@@ -215,6 +259,21 @@ export class GameManager {
 		
 		// Use initializeBoard to set up the game with current board state
 		await this.initializeBoard(this.board)
+		
+		// Start timing
+		this.gameStartTime = Date.now()
+		this.moveCount = 0
+		
+		// Update top panel stats
+		this.updateTopPanelStats()
+		
+		// Show top panel
+		this.showTopPanel()
+		
+		// Show game layer
+		this.gameLayer.visible = true
+		
+		console.log('Game started with board:', this.board)
 	}
 
 	public async initializeBoard(values: number[]): Promise<void> {
@@ -333,7 +392,7 @@ export class GameManager {
 			const backgroundFile = isLandscape ? 'game-field-background-horizontal.png' : 'game-field-background-vertical.png'
 			console.log(`Game field orientation: ${isLandscape ? 'landscape' : 'portrait'}, using ${backgroundFile}`)
 			
-			const texture = await Assets.load(`./assets/${backgroundFile}`)
+			const texture = await loadAsset(backgroundFile)
 			this.gameFieldBackground = new Sprite(texture)
 			
 			// Add game field background behind tiles but above global background
@@ -342,6 +401,42 @@ export class GameManager {
 			console.log('Game field background loaded successfully')
 		} catch (error) {
 			console.error('Failed to load game field background:', error)
+		}
+	}
+
+	private async loadTopPanel(): Promise<void> {
+		try {
+			console.log('Loading top panel image...')
+			const texture = await loadAsset('top-panel.png')
+			this.topPanel = new Sprite(texture)
+			
+			// Add top panel to game layer at the top (highest z-order)
+			this.gameLayer.addChild(this.topPanel)
+			
+			// Add text elements to top panel (above the panel image)
+			this.gameLayer.addChild(this.gamesCountText)
+			this.gameLayer.addChild(this.timerText)
+			this.gameLayer.addChild(this.movesText)
+			
+			console.log('Top panel and text elements added to game layer')
+			
+			console.log('Top panel loaded successfully')
+		} catch (error) {
+			console.error('Failed to load top panel:', error)
+			
+			// Create fallback top panel with colored background
+			const graphics = new Graphics()
+			graphics.rect(0, 0, this.app.renderer.width, 80)
+			graphics.fill({ color: 0x2c3e50, alpha: 0.9 })
+			this.topPanel = graphics as any
+			this.gameLayer.addChild(this.topPanel)
+			
+			// Add text elements to fallback panel
+			this.gameLayer.addChild(this.gamesCountText)
+			this.gameLayer.addChild(this.timerText)
+			this.gameLayer.addChild(this.movesText)
+			
+			console.log('Fallback top panel created')
 		}
 	}
 
@@ -391,6 +486,146 @@ export class GameManager {
 		this.gameFieldBackground.position.set(screenWidth / 2, screenHeight / 2)
 		
 		console.log(`Game field background scaled to ${scale.toFixed(2)} (target: ${targetWidth.toFixed(0)}x${targetHeight.toFixed(0)}) and positioned at center`)
+	}
+
+	private scaleTopPanel(): void {
+		if (!this.topPanel) {
+			console.log('Top panel not available for scaling')
+			return
+		}
+		
+		const screenWidth = this.app.renderer.width
+		const screenHeight = this.app.renderer.height
+		const imageWidth = this.topPanel.texture.width
+		const imageHeight = this.topPanel.texture.height
+		
+		console.log(`Scaling top panel: screen ${screenWidth}x${screenHeight}, image ${imageWidth}x${imageHeight}`)
+		
+		// Calculate target size based on tablet detection and orientation (same as game field)
+		let targetWidth: number
+		let targetHeight: number
+		
+		if (this.isTablet) {
+			const isPortrait = screenHeight > screenWidth
+			if (isPortrait) {
+				// Tablet portrait: 60% of screen width
+				targetWidth = screenWidth * 0.6
+				targetHeight = targetWidth * (imageHeight / imageWidth) // Maintain aspect ratio
+			} else {
+				// Tablet landscape: 60% of screen width
+				targetWidth = screenWidth * 0.6
+				targetHeight = targetWidth * (imageHeight / imageWidth) // Maintain aspect ratio
+			}
+		} else {
+			// Mobile: scale to fit screen while maintaining aspect ratio
+			const scaleX = screenWidth / imageWidth
+			const scaleY = screenHeight / imageHeight
+			const scale = Math.min(scaleX, scaleY) // Fit within screen
+			targetWidth = imageWidth * scale
+			targetHeight = imageHeight * scale
+		}
+		
+		// Calculate scale based on target size
+		const scaleX = targetWidth / imageWidth
+		const scaleY = targetHeight / imageHeight
+		const scale = Math.min(scaleX, scaleY) // Maintain aspect ratio
+		
+		this.topPanel.scale.set(scale)
+		
+		// Center the top panel horizontally and position at top
+		this.topPanel.anchor.set(0.5, 0)
+		this.topPanel.position.set(screenWidth / 2, 0)
+		
+		// Make sure top panel is visible
+		this.topPanel.visible = true
+		
+		// Position text elements on the panel
+		const panelHeight = imageHeight * scale
+		const centerY = panelHeight / 2
+		const panelWidth = imageWidth * scale
+		const leftOffset = (screenWidth - panelWidth) / 2
+		
+		// Left: Games count
+		this.gamesCountText.anchor.set(0, 0.5)
+		this.gamesCountText.position.set(leftOffset + panelWidth * 0.1, centerY)
+		this.gamesCountText.visible = true
+		
+		// Center: Timer
+		this.timerText.anchor.set(0.5, 0.5)
+		this.timerText.position.set(screenWidth / 2, centerY)
+		this.timerText.visible = true
+		
+		// Right: Moves count
+		this.movesText.anchor.set(1, 0.5)
+		this.movesText.position.set(leftOffset + panelWidth * 0.9, centerY)
+		this.movesText.visible = true
+		
+		console.log(`Top panel scaled to ${scale.toFixed(2)} (target: ${targetWidth.toFixed(0)}x${targetHeight.toFixed(0)}) and positioned at top, visible: ${this.topPanel.visible}`)
+	}
+
+	private updateTopPanelStats(): void {
+		// Update games count
+		const totalGames = GameStorage.getTotalGames()
+		this.gamesCountText.text = `Games: ${totalGames}`
+		
+		// Update timer
+		if (this.gameStartTime > 0) {
+			const elapsed = (Date.now() - this.gameStartTime) / 1000
+			const minutes = Math.floor(elapsed / 60)
+			const seconds = Math.floor(elapsed % 60)
+			this.timerText.text = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
+		} else {
+			this.timerText.text = '00:00'
+		}
+		
+		// Update moves count
+		this.movesText.text = `Moves: ${this.moveCount}`
+	}
+
+	public updateTopPanelTimer(): void {
+		// Only update timer if game is active
+		if (this.gameStartTime > 0 && this.gameLayer.visible) {
+			const elapsed = (Date.now() - this.gameStartTime) / 1000
+			const minutes = Math.floor(elapsed / 60)
+			const seconds = Math.floor(elapsed % 60)
+			this.timerText.text = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
+		}
+	}
+
+	public showTopPanel(): void {
+		if (this.topPanel) {
+			this.topPanel.visible = true
+		}
+		if (this.gamesCountText) {
+			this.gamesCountText.visible = true
+		}
+		if (this.timerText) {
+			this.timerText.visible = true
+		}
+		if (this.movesText) {
+			this.movesText.visible = true
+		}
+		console.log('Top panel made visible')
+	}
+
+	public hideTopPanel(): void {
+		if (this.topPanel) {
+			this.topPanel.visible = false
+		}
+		if (this.gamesCountText) {
+			this.gamesCountText.visible = false
+		}
+		if (this.timerText) {
+			this.timerText.visible = false
+		}
+		if (this.movesText) {
+			this.movesText.visible = false
+		}
+		console.log('Top panel hidden')
+	}
+
+	public isTopPanelVisible(): boolean {
+		return this.topPanel ? this.topPanel.visible : false
 	}
 
 	private computeTileSize(): { tileSize: number; offsetX: number; offsetY: number; gapSize: number } {
@@ -453,7 +688,7 @@ export class GameManager {
 		const offsetX = Math.floor(frameOffsetX + (frameInnerWidth - gridW) / 2)
 		const offsetY = Math.floor(frameOffsetY + (frameInnerHeight - gridH) / 2)
 		
-		console.log(`Tile layout: frame area ${frameInnerWidth}x${frameInnerHeight} at (${frameOffsetX}, ${frameOffsetY}), tiles at (${offsetX}, ${offsetY})`)
+		console.log(`Tile layout: frame area ${frameInnerWidth}x${frameInnerHeight}, tiles at (${offsetX}, ${offsetY}), size: ${tileSize}`)
 		
 		return { tileSize, offsetX, offsetY, gapSize }
 	}
@@ -469,6 +704,13 @@ export class GameManager {
 		// Check for viewport changes (size or orientation)
 		const currentWidth = this.app.renderer.width
 		const currentHeight = this.app.renderer.height
+		
+		// Skip layout if viewport has invalid dimensions
+		if (currentWidth === 0 || currentHeight === 0) {
+			console.log('GameManager: Viewport has zero size, skipping layout')
+			return
+		}
+		
 		const currentOrientation = currentWidth > currentHeight
 		
 		const sizeChanged = currentWidth !== this.lastWidth || currentHeight !== this.lastHeight
@@ -526,6 +768,9 @@ export class GameManager {
 
 		// Scale and position game field background
 		this.scaleGameFieldBackground()
+		
+		// Scale and position top panel
+		this.scaleTopPanel()
 
 		const { tileSize, offsetX, offsetY, gapSize } = this.computeTileSize()
 		
@@ -564,10 +809,13 @@ export class GameManager {
 			const x = offsetX + c * (tileSize + gapSize)
 			const y = offsetY + r * (tileSize + gapSize)
 			
-			console.log(`Tile ${this.tiles[i]!.value} at grid (${r}, ${c}) -> screen (${x}, ${y}) size: ${tileSize}`)
-			
 			// Position tile directly without animation
 			this.tiles[i]!.position.set(x, y)
+			
+			// Log positioning only for first few tiles to avoid spam
+			if (i < 3) {
+				console.log(`Tile ${this.tiles[i]!.value} at grid (${r}, ${c}) -> screen (${x}, ${y}) size: ${tileSize}`)
+			}
 		}
 	}
 
@@ -595,6 +843,10 @@ export class GameManager {
 		this.moveCount++
 		console.log(`Move count: ${this.moveCount}`)
 		console.log(`Board after move: [${this.board.join(', ')}]`)
+		
+		// Update top panel stats
+		this.updateTopPanelStats()
+		
 		this.scheduleLayout()
 	}
 

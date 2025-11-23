@@ -1,5 +1,26 @@
 import { Application, Container, Graphics, Text, Sprite, Assets } from 'pixi.js'
 
+// Centralized asset loading function
+async function loadAsset(assetPath: string): Promise<any> {
+	try {
+		// Try the standard assets path first
+		return await Assets.load(`./assets/${assetPath}`)
+	} catch (e1) {
+		try {
+			// Fallback to full path
+			return await Assets.load(`./src/fifteen-puzzle/assets/${assetPath}`)
+		} catch (e2) {
+			try {
+				// Fallback to absolute path
+				return await Assets.load(`/assets/${assetPath}`)
+			} catch (e3) {
+				console.error(`Failed to load asset: ${assetPath}`, e3)
+				throw e3
+			}
+		}
+	}
+}
+
 export class IntroScreen {
 	private overlay: Container
 	private title: Text
@@ -48,7 +69,7 @@ export class IntroScreen {
 	private async loadButtonImage(): Promise<void> {
 		try {
 			console.log('Loading button image...')
-			const texture = await Assets.load('./assets/button-2.png')
+			const texture = await loadAsset('button-2.png')
 			this.startBtn = new Sprite(texture)
 			
 			// Add button to overlay
