@@ -5,7 +5,15 @@
   "description": "A sample Apache Cordova application that responds to the deviceready event.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build:ui": "cd ui && npm run build",
+    "run:browser": "npm run build:ui && cordova run browser",
+    "run:android": "npm run build:ui && cordova run android",
+    "run:android:device": "npm run build:ui && cordova run android --device",
+    "run:android:emulator": "npm run build:ui && cordova run android --emulator",
+    "run:ios": "npm run build:ui && cordova run ios",
+    "run:ios:device": "npm run build:ui && cordova run ios --device",
+    "run:ios:emulator": "npm run build:ui && cordova run ios --emulator"
   },
   "keywords": [
     "ecosystem:cordova"
