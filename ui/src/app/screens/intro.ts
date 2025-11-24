@@ -10,7 +10,6 @@ export class IntroScreen extends BaseScreen {
 	private startBtn: Button | null = null
 	private clickableImage: Sprite | Graphics | null = null
 	private onStartCallback: (() => void) | null = null
-	private isLoading: boolean = true
 	private loadProgress: number = 0
 	private loadedAssets: Record<string, Texture> = {}
 
@@ -76,12 +75,10 @@ export class IntroScreen extends BaseScreen {
 			// Loading complete
 			this.createStartButton(this.loadedAssets['button.png'])
 			this.createClickableImage(this.loadedAssets['intro.png'])
-			this.isLoading = false
 			this.loadingText.visible = false
 		} catch (error) {
 			console.error('Failed to load assets:', error)
 			// Show error message and don't create any UI elements
-			this.isLoading = false
 			this.loadingText.text = 'Failed to load assets. Please refresh the page.'
 			this.loadingText.style.fill = 0xff0000
 		}
@@ -116,7 +113,9 @@ export class IntroScreen extends BaseScreen {
 		})
 
 		// Add the button's view to the overlay (Button wraps a view, not the Button itself)
-		this.getOverlay().addChild(this.startBtn.view)
+		if (this.startBtn.view) {
+			this.getOverlay().addChild(this.startBtn.view)
+		}
 	}
 
 	private createClickableImage(introTexture: Texture): void {
@@ -173,11 +172,12 @@ export class IntroScreen extends BaseScreen {
 		}
 
 		// Position start button
-		if (this.startBtn) {
+		if (this.startBtn && this.startBtn.view) {
 			this.startBtn.view.x = width / 2
 			this.startBtn.view.y = height / 2 + 200
-			if (this.startBtn.view.anchor) {
-				this.startBtn.view.anchor.set(0.5)
+			const view = this.startBtn.view as Sprite
+			if (view.anchor) {
+				view.anchor.set(0.5)
 			}
 		}
 	}
