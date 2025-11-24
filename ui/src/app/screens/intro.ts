@@ -16,7 +16,7 @@ export class IntroScreen extends BaseScreen {
 		super(app)
 		
 		this.title = new Text({ 
-			text: 'My App', 
+			text: 'PixiBoilerplate', 
 			style: { 
 				fill: 0xffffff, 
 				fontSize: 56,
