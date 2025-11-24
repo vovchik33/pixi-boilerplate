@@ -7,6 +7,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "build:ui": "cd ui && npm run build",
+    "platforms:add": "cordova platform add browser android ios",
     "run:browser": "npm run build:ui && cordova run browser",
     "run:android": "npm run build:ui && cordova run android",
     "run:android:device": "npm run build:ui && cordova run android --device",
