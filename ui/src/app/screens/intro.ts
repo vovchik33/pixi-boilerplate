@@ -10,7 +10,6 @@ export class IntroScreen extends BaseScreen {
 	private startBtn: Button | null = null
 	private clickableImage: Sprite | Graphics | null = null
 	private onStartCallback: (() => void) | null = null
-	private loadProgress: number = 0
 	private loadedAssets: Record<string, Texture> = {}
 
 	constructor(app: Application) {
@@ -63,7 +62,6 @@ export class IntroScreen extends BaseScreen {
 
 			// Load all assets and store the returned textures
 			this.loadedAssets = await loadAssetsWithProgress(assetsToLoad, (progress) => {
-				this.loadProgress = progress
 				this.loadingText.text = `Loading... ${Math.round(progress * 100)}%`
 			})
 
