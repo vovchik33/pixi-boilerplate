@@ -4,18 +4,175 @@ A mobile game application built with Apache Cordova, featuring a classic 15-puzz
 
 ## Prerequisites
 
-- **Node.js** (v14 or higher) and **npm**
-- **Apache Cordova CLI**: `npm install -g cordova`
-- **For iOS development:**
-  - macOS
-  - Xcode (latest version recommended)
-  - iOS SDK
-  - CocoaPods (optional, for some plugins): `sudo gem install cocoapods`
-  - Apple Developer Account (free or paid) for device deployment
-- **For Android development:**
-  - Android Studio
-  - Android SDK
-  - Java Development Kit (JDK)
+### Required for All Platforms
+
+#### Node.js and npm
+- **Installation:**
+  - Download from [nodejs.org](https://nodejs.org/)
+  - Or use a package manager:
+    - **macOS (Homebrew):** `brew install node`
+    - **macOS (MacPorts):** `sudo port install nodejs18`
+    - **Linux (Ubuntu/Debian):** `sudo apt-get install nodejs npm`
+    - **Linux (Fedora):** `sudo dnf install nodejs npm`
+    - **Windows:** Download installer from nodejs.org
+- **Verify installation:**
+  ```bash
+  node --version  # Should be v14 or higher
+  npm --version
+  ```
+
+#### Apache Cordova CLI
+- **Installation:**
+  ```bash
+  npm install -g cordova
+  ```
+- **Verify installation:**
+  ```bash
+  cordova --version
+  ```
+
+### iOS Development Prerequisites
+
+#### macOS
+- Required: iOS development can only be done on macOS
+- macOS 10.15 (Catalina) or later recommended
+
+#### Xcode
+- **Installation:**
+  1. Open the Mac App Store
+  2. Search for "Xcode"
+  3. Click "Get" or "Install"
+  4. After installation, open Xcode and accept the license agreement
+  5. Install additional components when prompted
+- **Command Line Tools:**
+  ```bash
+  xcode-select --install
+  ```
+- **Verify installation:**
+  ```bash
+  xcodebuild -version
+  ```
+
+#### iOS SDK
+- Included with Xcode installation
+- No separate installation needed
+
+#### CocoaPods (Optional but Recommended)
+- **Installation:**
+  ```bash
+  sudo gem install cocoapods
+  ```
+- **If you get permission errors, use:**
+  ```bash
+  sudo gem install cocoapods -n /usr/local/bin
+  ```
+- **Verify installation:**
+  ```bash
+  pod --version
+  ```
+- **Note:** CocoaPods is required for some Cordova plugins
+
+#### Apple Developer Account
+- **Free Account (Personal Team):**
+  - Go to [developer.apple.com](https://developer.apple.com)
+  - Sign in with your Apple ID
+  - Accept the developer agreement
+  - Free accounts can deploy to your own devices
+- **Paid Account ($99/year):**
+  - Required for App Store distribution
+  - Includes additional capabilities
+- **Setup in Xcode:**
+  1. Open Xcode → Settings → Accounts
+  2. Click "+" → Add Apple ID
+  3. Enter your Apple ID credentials
+
+#### ios-deploy (Optional, for command-line deployment)
+- **Installation:**
+  ```bash
+  npm install -g ios-deploy
+  ```
+- **Verify installation:**
+  ```bash
+  ios-deploy --version
+  ```
+
+### Android Development Prerequisites
+
+#### Java Development Kit (JDK)
+- **Installation:**
+  - **macOS (Homebrew):**
+    ```bash
+    brew install openjdk@17
+    ```
+  - **macOS (Manual):**
+    - Download from [Oracle](https://www.oracle.com/java/technologies/downloads/) or [Adoptium](https://adoptium.net/)
+    - Install the .dmg package
+  - **Linux (Ubuntu/Debian):**
+    ```bash
+    sudo apt-get install openjdk-17-jdk
+    ```
+  - **Linux (Fedora):**
+    ```bash
+    sudo dnf install java-17-openjdk-devel
+    ```
+  - **Windows:**
+    - Download from [Oracle](https://www.oracle.com/java/technologies/downloads/) or [Adoptium](https://adoptium.net/)
+    - Run the installer
+    - Set JAVA_HOME environment variable
+- **Verify installation:**
+  ```bash
+  java -version
+  javac -version
+  ```
+- **Set JAVA_HOME (if needed):**
+  - **macOS/Linux:** Add to `~/.zshrc` or `~/.bashrc`:
+    ```bash
+    export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+    ```
+  - **Windows:** Set in System Environment Variables
+
+#### Android Studio
+- **Installation:**
+  1. Download from [developer.android.com/studio](https://developer.android.com/studio)
+  2. Run the installer
+  3. Follow the setup wizard
+  4. Install Android SDK components when prompted
+- **Initial Setup:**
+  1. Open Android Studio
+  2. Go to **Tools → SDK Manager**
+  3. Install:
+     - Android SDK Platform (latest version)
+     - Android SDK Build-Tools
+     - Android SDK Platform-Tools
+     - Android Emulator (optional, for testing)
+
+#### Android SDK
+- **Installation:**
+  - Included with Android Studio
+  - Or install standalone from [developer.android.com/studio#command-tools](https://developer.android.com/studio#command-tools)
+- **Set ANDROID_HOME environment variable:**
+  - **macOS/Linux:** Add to `~/.zshrc` or `~/.bashrc`:
+    ```bash
+    export ANDROID_HOME=$HOME/Library/Android/sdk
+    export PATH=$PATH:$ANDROID_HOME/tools
+    export PATH=$PATH:$ANDROID_HOME/platform-tools
+    ```
+  - **Windows:** Set in System Environment Variables:
+    - Variable: `ANDROID_HOME`
+    - Value: `C:\Users\YourUsername\AppData\Local\Android\Sdk`
+    - Add to PATH: `%ANDROID_HOME%\tools` and `%ANDROID_HOME%\platform-tools`
+- **Verify installation:**
+  ```bash
+  echo $ANDROID_HOME  # macOS/Linux
+  adb version
+  ```
+
+#### Android SDK Command Line Tools (Alternative)
+- If you prefer not to use Android Studio:
+  ```bash
+  # Download from developer.android.com/studio#command-tools
+  # Extract and set ANDROID_HOME to the extracted directory
+  ```
 
 ## Installation
 
