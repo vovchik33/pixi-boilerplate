@@ -27,6 +27,9 @@ Then perform the following renaming operations throughout the project:
    - config.xml: change widget id "com.vkv.pixiboilerplate" to "com.vkv.[PROJECT_NAME]"
 5. Update storage keys in game-storage.ts from "pixiboilerplate-*" to "[PROJECT_NAME]-*"
 6. Update asset paths in all files that reference "./src/pixiboilerplate/assets" to "./src/[PROJECT_NAME]/assets"
+7. Remove boilerplate-specific documentation files:
+   - AI_PROMPT_TEMPLATE.txt
+   - CREATE_NEW_PROJECT.md
 
 After all renaming is complete, run the setup.sh script to install dependencies and add Cordova platforms.
 
@@ -53,6 +56,9 @@ Then perform the following renaming operations throughout the project:
    - config.xml: change widget id "com.vkv.pixiboilerplate" to "com.vkv.learnabc"
 5. Update storage keys from "pixiboilerplate-*" to "learnabc-*"
 6. Update asset paths from "./src/pixiboilerplate/assets" to "./src/learnabc/assets"
+7. Remove boilerplate-specific documentation files:
+   - AI_PROMPT_TEMPLATE.txt
+   - CREATE_NEW_PROJECT.md
 
 After all renaming is complete, run the setup.sh script to install dependencies and add Cordova platforms.
 

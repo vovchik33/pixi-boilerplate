@@ -24,9 +24,13 @@ Create a new project from the Pixi Boilerplate with the following steps:
    - Storage keys: "pixiboilerplate-*" → "[PROJECT_NAME]-*"
    - Asset paths: "./src/pixiboilerplate/assets" → "./src/[PROJECT_NAME]/assets"
 
-5. SETUP: Run ./setup.sh to install dependencies and add Cordova platforms
+5. REMOVE BOILERPLATE FILES: Delete the following boilerplate-specific documentation files:
+   - AI_PROMPT_TEMPLATE.txt
+   - CREATE_NEW_PROJECT.md
 
-6. VERIFY: Ensure no "pixiboilerplate" references remain (except git history) and project builds successfully
+6. SETUP: Run ./setup.sh to install dependencies and add Cordova platforms
+
+7. VERIFY: Ensure no "pixiboilerplate" references remain (except git history) and project builds successfully
 
 ---
 EXAMPLE for "learnabc" project:
