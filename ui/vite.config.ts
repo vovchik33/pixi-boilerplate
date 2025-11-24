@@ -15,7 +15,7 @@ export default defineConfig({
             const assetsDir = resolve('../www/assets')
             mkdirSync(assetsDir, { recursive: true })
             
-            const sourceDir = 'src/pixiboilerplate/assets'
+            const sourceDir = 'src/app/assets'
             
             if (existsSync(sourceDir)) {
               const files = readdirSync(sourceDir)

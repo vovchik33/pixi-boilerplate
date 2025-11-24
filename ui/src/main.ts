@@ -1,3 +1,3 @@
-import { bootstrap } from './pixiboilerplate'
+import { bootstrap } from './app'
 
 bootstrap()
