@@ -8,7 +8,7 @@ Use this prompt to create a new project from the boilerplate:
 Clone the repository git@github.com:vovchik33/pixi-boilerplate.git to the folder [PARENT_FOLDER] and rename the cloned directory to [PROJECT_NAME]. 
 
 Then perform the following renaming operations throughout the project:
-1. Rename the directory `ui/_src/pixiboilerplate` to `ui/_src/[PROJECT_NAME]`
+1. Rename the directory `ui/src/pixiboilerplate` to `ui/src/[PROJECT_NAME]`
 2. Replace all occurrences of "pixiboilerplate" (case-insensitive) with "[PROJECT_NAME]" in:
    - All TypeScript/JavaScript files
    - package.json files (both root and ui/)
@@ -47,7 +47,7 @@ Verify that:
 Clone the repository git@github.com:vovchik33/pixi-boilerplate.git to the folder SmartTapGames and rename the cloned directory to learnabc. 
 
 Then perform the following renaming operations throughout the project:
-1. Rename the directory `ui/_src/pixiboilerplate` to `ui/_src/learnabc`
+1. Rename the directory `ui/src/pixiboilerplate` to `ui/src/learnabc`
 2. Replace all occurrences of "pixiboilerplate" (case-insensitive) with "learnabc" in all files
 3. Replace all occurrences of "Pixi Boilerplate" with "Learn ABC" in display names
 4. Update package names and IDs:
@@ -73,16 +73,16 @@ Verify that all files have been renamed correctly and no references to "pixiboil
 - `[PROJECT_DISPLAY_NAME]` - Human-readable display name (e.g., "Learn ABC", "My Game")
 
 **Files that typically need renaming:**
-- `ui/_src/pixiboilerplate/` → `ui/_src/[PROJECT_NAME]/`
+- `ui/src/pixiboilerplate/` → `ui/src/[PROJECT_NAME]/`
 - `package.json` (root and ui/)
 - `config.xml`
 - `ui/index.html`
 - `README.md`
 - `ui/vite.config.ts`
-- `ui/_src/main.ts`
-- `ui/_src/[PROJECT_NAME]/index.ts`
-- `ui/_src/[PROJECT_NAME]/screens/*.ts`
-- `ui/_src/[PROJECT_NAME]/storage/game-storage.ts`
+- `ui/src/main.ts`
+- `ui/src/[PROJECT_NAME]/index.ts`
+- `ui/src/[PROJECT_NAME]/screens/*.ts`
+- `ui/src/[PROJECT_NAME]/storage/game-storage.ts`
 
 ## Automated Script (Future Enhancement)
 
@@ -101,7 +101,7 @@ git clone git@github.com:vovchik33/pixi-boilerplate.git "$PARENT_FOLDER/$PROJECT
 cd "$PARENT_FOLDER/$PROJECT_NAME"
 
 # Rename directory
-mv ui/_src/pixiboilerplate "ui/_src/$PROJECT_NAME"
+mv ui/src/pixiboilerplate "ui/src/$PROJECT_NAME"
 
 # Replace in files (using sed or similar)
 # ... (implementation details)

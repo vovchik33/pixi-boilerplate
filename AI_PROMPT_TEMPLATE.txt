@@ -2,7 +2,7 @@ Create a new project from the Pixi Boilerplate with the following steps:
 
 1. CLONE: Clone git@github.com:vovchik33/pixi-boilerplate.git to [PARENT_FOLDER] and rename the directory to [PROJECT_NAME]
 
-2. RENAME DIRECTORY: Rename `ui/_src/pixiboilerplate` to `ui/_src/[PROJECT_NAME]`
+2. RENAME DIRECTORY: Rename `ui/src/pixiboilerplate` to `ui/src/[PROJECT_NAME]`
 
 3. REPLACE IN CODE:
    - Replace all "pixiboilerplate" (case-insensitive) → "[PROJECT_NAME]" in:
