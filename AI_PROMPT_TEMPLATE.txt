@@ -2,9 +2,9 @@ Create a new project from the Pixi Boilerplate with the following steps:
 
 1. CLONE: Clone git@github.com:vovchik33/pixi-boilerplate.git to [PARENT_FOLDER] and rename the directory to [PROJECT_NAME]
 
-2. RENAME DIRECTORY: Rename `ui/src/pixiboilerplate` to `ui/src/[PROJECT_NAME]`
+   Note: The `ui/src/app` directory should NOT be renamed - it remains as `app` in all projects.
 
-3. REPLACE IN CODE:
+2. REPLACE IN CODE:
    - Replace all "pixiboilerplate" (case-insensitive) → "[PROJECT_NAME]" in:
      * All .ts, .js files
      * package.json (root and ui/)
@@ -17,20 +17,19 @@ Create a new project from the Pixi Boilerplate with the following steps:
      * ui/index.html
      * README.md
 
-4. UPDATE IDENTIFIERS:
+3. UPDATE IDENTIFIERS:
    - package.json root: "com.example.pixiboilerplate" → "com.example.[PROJECT_NAME]"
    - package.json ui: "pixiboilerplate-ui" → "[PROJECT_NAME]-ui"
    - config.xml widget id: "com.vkv.pixiboilerplate" → "com.vkv.[PROJECT_NAME]"
-   - Storage keys: "pixiboilerplate-*" → "[PROJECT_NAME]-*"
-   - Asset paths: "./src/pixiboilerplate/assets" → "./src/[PROJECT_NAME]/assets"
+   - Storage keys: "pixiboilerplate-*" → "[PROJECT_NAME]-*" (if any exist)
 
-5. REMOVE BOILERPLATE FILES: Delete the following boilerplate-specific documentation files:
+4. REMOVE BOILERPLATE FILES: Delete the following boilerplate-specific documentation files:
    - AI_PROMPT_TEMPLATE.txt
    - CREATE_NEW_PROJECT.md
 
-6. SETUP: Run ./setup.sh to install dependencies and add Cordova platforms
+5. SETUP: Run ./setup.sh to install dependencies and add Cordova platforms
 
-7. VERIFY: Ensure no "pixiboilerplate" references remain (except git history) and project builds successfully
+6. VERIFY: Ensure no "pixiboilerplate" references remain (except git history) and project builds successfully
 
 ---
 EXAMPLE for "learnabc" project:

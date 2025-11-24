@@ -8,26 +8,24 @@ Use this prompt to create a new project from the boilerplate:
 Clone the repository git@github.com:vovchik33/pixi-boilerplate.git to the folder [PARENT_FOLDER] and rename the cloned directory to [PROJECT_NAME]. 
 
 Then perform the following renaming operations throughout the project:
-1. Rename the directory `ui/src/pixiboilerplate` to `ui/src/[PROJECT_NAME]`
-2. Replace all occurrences of "pixiboilerplate" (case-insensitive) with "[PROJECT_NAME]" in:
+1. Replace all occurrences of "pixiboilerplate" (case-insensitive) with "[PROJECT_NAME]" in:
    - All TypeScript/JavaScript files
    - package.json files (both root and ui/)
    - config.xml
    - README.md
    - vite.config.ts
    - Any other configuration files
-3. Replace all occurrences of "Pixi Boilerplate" (display name) with "[PROJECT_DISPLAY_NAME]" in:
+2. Replace all occurrences of "Pixi Boilerplate" (display name) with "[PROJECT_DISPLAY_NAME]" in:
    - package.json files
    - config.xml
    - ui/index.html
    - README.md
-4. Update package names and IDs:
+3. Update package names and IDs:
    - Root package.json: change "com.example.pixiboilerplate" to "com.example.[PROJECT_NAME]"
    - UI package.json: change "pixiboilerplate-ui" to "[PROJECT_NAME]-ui"
    - config.xml: change widget id "com.vkv.pixiboilerplate" to "com.vkv.[PROJECT_NAME]"
-5. Update storage keys in game-storage.ts from "pixiboilerplate-*" to "[PROJECT_NAME]-*"
-6. Update asset paths in all files that reference "./src/pixiboilerplate/assets" to "./src/[PROJECT_NAME]/assets"
-7. Remove boilerplate-specific documentation files:
+   - Storage keys: "pixiboilerplate-*" → "[PROJECT_NAME]-*" (if any exist)
+4. Remove boilerplate-specific documentation files:
    - AI_PROMPT_TEMPLATE.txt
    - CREATE_NEW_PROJECT.md
 
@@ -47,16 +45,14 @@ Verify that:
 Clone the repository git@github.com:vovchik33/pixi-boilerplate.git to the folder SmartTapGames and rename the cloned directory to learnabc. 
 
 Then perform the following renaming operations throughout the project:
-1. Rename the directory `ui/src/pixiboilerplate` to `ui/src/learnabc`
-2. Replace all occurrences of "pixiboilerplate" (case-insensitive) with "learnabc" in all files
-3. Replace all occurrences of "Pixi Boilerplate" with "Learn ABC" in display names
-4. Update package names and IDs:
+1. Replace all occurrences of "pixiboilerplate" (case-insensitive) with "learnabc" in all files
+2. Replace all occurrences of "Pixi Boilerplate" with "Learn ABC" in display names
+3. Update package names and IDs:
    - Root package.json: change "com.example.pixiboilerplate" to "com.example.learnabc"
    - UI package.json: change "pixiboilerplate-ui" to "learnabc-ui"
    - config.xml: change widget id "com.vkv.pixiboilerplate" to "com.vkv.learnabc"
-5. Update storage keys from "pixiboilerplate-*" to "learnabc-*"
-6. Update asset paths from "./src/pixiboilerplate/assets" to "./src/learnabc/assets"
-7. Remove boilerplate-specific documentation files:
+   - Storage keys: "pixiboilerplate-*" → "learnabc-*" (if any exist)
+4. Remove boilerplate-specific documentation files:
    - AI_PROMPT_TEMPLATE.txt
    - CREATE_NEW_PROJECT.md
 
@@ -73,16 +69,17 @@ Verify that all files have been renamed correctly and no references to "pixiboil
 - `[PROJECT_DISPLAY_NAME]` - Human-readable display name (e.g., "Learn ABC", "My Game")
 
 **Files that typically need renaming:**
-- `ui/src/pixiboilerplate/` → `ui/src/[PROJECT_NAME]/`
 - `package.json` (root and ui/)
 - `config.xml`
 - `ui/index.html`
 - `README.md`
 - `ui/vite.config.ts`
 - `ui/src/main.ts`
-- `ui/src/[PROJECT_NAME]/index.ts`
-- `ui/src/[PROJECT_NAME]/screens/*.ts`
-- `ui/src/[PROJECT_NAME]/storage/game-storage.ts`
+- `ui/src/app/index.ts`
+- `ui/src/app/screens/*.ts`
+- `ui/src/app/storage/game-storage.ts`
+
+**Note:** The `ui/src/app` directory should NOT be renamed - it remains as `app` in all projects.
 
 ## Automated Script (Future Enhancement)
 
@@ -100,8 +97,7 @@ DISPLAY_NAME=$3
 git clone git@github.com:vovchik33/pixi-boilerplate.git "$PARENT_FOLDER/$PROJECT_NAME"
 cd "$PARENT_FOLDER/$PROJECT_NAME"
 
-# Rename directory
-mv ui/src/pixiboilerplate "ui/src/$PROJECT_NAME"
+# Note: ui/src/app directory should NOT be renamed - it remains as 'app' in all projects
 
 # Replace in files (using sed or similar)
 # ... (implementation details)
