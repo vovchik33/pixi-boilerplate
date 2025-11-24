@@ -1,4 +1,4 @@
-# Fifteen Puzzle
+# Pixi Boilerplate
 
 A mobile game application built with Apache Cordova, featuring a classic 15-puzzle sliding tile game.
 
@@ -179,7 +179,7 @@ A mobile game application built with Apache Cordova, featuring a classic 15-puzz
 1. Clone the repository:
 ```bash
 git clone <repository-url>
-cd fifteen-puzzle
+cd pixi-boilerplate
 ```
 
 2. Install root dependencies:
@@ -359,7 +359,7 @@ Then run the app on your desired platform.
 ## Project Structure
 
 ```
-fifteen-puzzle/
+pixi-boilerplate/
 ├── config.xml          # Cordova configuration
 ├── package.json        # Root dependencies
 ├── www/                # Built web assets (generated)

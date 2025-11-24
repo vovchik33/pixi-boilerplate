@@ -1,3 +1,3 @@
-import { bootstrap } from './fifteen-puzzle'
+import { bootstrap } from './pixiboilerplate'
 
 bootstrap()

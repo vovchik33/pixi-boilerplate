@@ -11,11 +11,11 @@ export default defineConfig({
           name: 'copy-all-assets',
           writeBundle() {
             console.log('Copying all assets...')
-            // Copy all assets from src/fifteen-puzzle/assets to ../www/assets
+            // Copy all assets from src/pixiboilerplate/assets to ../www/assets
             const assetsDir = resolve('../www/assets')
             mkdirSync(assetsDir, { recursive: true })
             
-            const sourceDir = 'src/fifteen-puzzle/assets'
+            const sourceDir = 'src/pixiboilerplate/assets'
             
             if (existsSync(sourceDir)) {
               const files = readdirSync(sourceDir)

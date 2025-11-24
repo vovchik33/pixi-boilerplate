@@ -5,8 +5,8 @@ export interface GameResult {
 }
 
 export class GameStorage {
-	private static readonly BEST_TIME_KEY = 'fifteen-puzzle-best-time'
-	private static readonly GAME_HISTORY_KEY = 'fifteen-puzzle-history'
+	private static readonly BEST_TIME_KEY = 'pixiboilerplate-best-time'
+	private static readonly GAME_HISTORY_KEY = 'pixiboilerplate-history'
 	private static readonly MAX_HISTORY = 50
 
 	public static getBestTime(): number | null {

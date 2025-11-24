@@ -12,7 +12,7 @@ async function loadAsset(assetPath: string): Promise<Texture> {
 	} catch (e1) {
 		try {
 			// Fallback to full path
-			return await Assets.load(`./src/fifteen-puzzle/assets/${assetPath}`)
+			return await Assets.load(`./src/pixiboilerplate/assets/${assetPath}`)
 		} catch (e2) {
 			try {
 				// Fallback to absolute path
