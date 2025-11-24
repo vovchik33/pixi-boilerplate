@@ -28,3 +28,6 @@ dist/
 /plugins/
 /platforms/
 /www/
+
+# Legacy source directory (replaced by ui/src)
+ui/_src/
